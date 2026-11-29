@@ -99,9 +99,8 @@
       "src": "https://github.com/SmiteshP/nvim-navic"
     },
     "nvim-scrollbar": {
-      "rev": "577c488dc6f30cd0e2faa5eebe6e19f7d343181e",
-      "src": "https://github.com/petertriho/nvim-scrollbar",
-      "version": "'refactor/v2'"
+      "rev": "83b7e469ecc8275ab702d4bc5b85c40dab80c2e6",
+      "src": "https://github.com/petertriho/nvim-scrollbar"
     },
     "nvim-treesitter": {
       "rev": "ff9ed1238a7ddc18bdce65b5ef94e62b441fb5f1",

@@ -508,7 +508,6 @@ spec.add({
     --- Requires: gitsigns.nvim (search uses Neovim's native search)
     {
         src = g("petertriho/nvim-scrollbar"),
-        version = "refactor/v2",
         data = {
             event = "IdeDeferred",
             after = function(_, opts)
