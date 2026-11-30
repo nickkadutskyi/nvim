@@ -26,5 +26,7 @@ vim.filetype.add({
     },
     pattern = {
         ["%.env%..*"] = "sh",
+        -- SSH config snippets kept outside ~/.ssh (e.g. in nixos-config repos)
+        [".*/ssh/conf%.d/.*%.conf"] = "sshconfig",
     },
 })
