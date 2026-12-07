@@ -8,7 +8,7 @@ local I = {}
 
 ---@type ide.Dev.Config
 I.config = {
-    path = "~/Documents",
+    path = "~/Developer",
     patterns = {},
     fallback = true,
 }
