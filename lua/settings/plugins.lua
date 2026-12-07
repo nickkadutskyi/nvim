@@ -87,9 +87,10 @@ spec.add({
             ---@param opts ide.Opts.Treesitter
             after = function(_, opts)
                 local ide_ts = require("ide.treesitter")
+                -- Register custom parsers first so ensure_installed can list them
+                ide_ts.setup_custom_parsers(opts.custom_parsers)
                 ide_ts.ensure_installed(opts.ensure_installed)
                 ide_ts.create_auto_start_autocmd(opts)
-                ide_ts.setup_custom_parsers(opts.custom_parsers)
             end,
         },
     },
