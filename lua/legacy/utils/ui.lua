@@ -14,7 +14,7 @@ function M.titlestring()
         return last_title
     end
 
-    local devpath = vim.fn.fnamemodify("~/Documents", ":p")
+    local devpath = vim.fn.fnamemodify("~/Developer", ":p")
     local cwd = vim.fn.getcwd()
     local projectName = vim.fn.fnamemodify(cwd, ":t")
     local project = projectName
