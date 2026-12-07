@@ -6,7 +6,7 @@ spec.add({
     ---@type Project.Config.Options
     opts = {
         patterns = {
-            ">Documents",
+            ">Developer",
             ".git",
             ".github",
             "_darcs",

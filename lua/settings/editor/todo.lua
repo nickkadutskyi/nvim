@@ -14,7 +14,7 @@ utils.run.now_if_arg_or_later(function()
         callback = function(_)
             if allowed_check_todos == nil then
                 allowed_check_todos = utils.fs.is_path_in_paths(vim.fn.getcwd(), {
-                    "~/Documents",
+                    "~/Developer",
                     "~/.config/nvim",
                 })
             end
