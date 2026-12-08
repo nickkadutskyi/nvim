@@ -44,6 +44,14 @@ spec.add({
         clients = {
             ["nixd"] = {
                 nix_pkg = "nixd",
+                -- nixd rejects non-`file://` URIs and errors on every request,
+                -- so skip buffers like diffview's `diffview:///…/:0:/file.nix`
+                root_dir = function(bufnr, on_dir)
+                    if vim.api.nvim_buf_get_name(bufnr):match("^%a[%w+.-]*://") then
+                        return
+                    end
+                    on_dir(vim.fs.root(bufnr, { "flake.nix", ".git" }))
+                end,
                 settings = {
                     nixd = {
                         formatting = {
