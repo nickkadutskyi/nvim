@@ -148,7 +148,6 @@ function I.start_treesitter(bufnr, parser_name, opts)
     end
     -- Use treesitter for folds
     vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-    vim.wo.foldtext = "v:lua.vim.treesitter.foldtext()"
 
     if opts.indent.enable then
         -- Use treesitter for indentation

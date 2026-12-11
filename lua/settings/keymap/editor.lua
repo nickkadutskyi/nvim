@@ -5,6 +5,11 @@ local spec = require("ide.spec.builder")
 
 --- MAPPINGS -------------------------------------------------------------------
 
+-- Neovim 0.13 provides the all-lines text object natively.
+if vim.fn.has("nvim-0.13") == 0 then
+    vim.keymap.set({ "x", "o" }, "al", ":<C-u>normal! ggVG<CR>", { desc = "All lines", silent = true })
+end
+
 --- Extend Selection
 utils.run.now_if_arg_or_deferred(function()
     vim.keymap.set("n", "<A-Up>", function()
