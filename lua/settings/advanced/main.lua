@@ -27,7 +27,7 @@ utils.run.now_if_arg_or_deferred(function()
         group = "settings.highlight-yank",
         desc = "Highlight yanked text",
         callback = function()
-            (vim.hl or vim.highlight).hl_op()
+            (vim.hl.hl_op or vim.hl.on_yank)()
         end,
     })
     utils.run.on_deferred(function()
