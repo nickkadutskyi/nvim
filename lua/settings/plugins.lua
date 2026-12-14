@@ -433,6 +433,19 @@ spec.add({
                         end
                     end,
                 })
+
+                -- Rescan now so quitting saves a fresh index instead of the stale one
+                vim.api.nvim_create_user_command("FFFDeleteIndex", function()
+                    require("fff.conf").get().mapped_index = nil
+                    require("fff").clear_cache("files")
+                    require("fff.core").ensure_initialized()
+                    local ok, err = os.remove(index)
+                    if ok then
+                        vim.notify("Deleted FFF index for " .. root)
+                    elseif vim.fn.filereadable(index) == 1 then
+                        vim.notify(tostring(err), vim.log.levels.WARN)
+                    end
+                end, { desc = "Delete this project's saved FFF index and rescan" })
             end,
         },
     },
