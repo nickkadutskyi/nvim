@@ -30,7 +30,7 @@
       "src": "https://github.com/sindrets/diffview.nvim"
     },
     "fff.nvim": {
-      "rev": "f0586979b5c7d06408bc30ee1fa91127fe9cf09c",
+      "rev": "0b9b39592985998a2a972d730eedb8a4ca2afc2e",
       "src": "https://github.com/dmtrKovalenko/fff.nvim"
     },
     "friendly-snippets": {
