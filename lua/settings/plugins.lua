@@ -400,12 +400,39 @@ spec.add({
                 require("fff.download").download_or_build_binary()
             end,
             after = function(_, opts)
+                -- Persisting Index (must be configured before FFF initializes)
                 -- we set this here to ensure proper root
-                opts.base_path = vim.fn.getcwd()
+                local root = vim.fn.getcwd()
+                local dir = vim.fn.stdpath("cache") .. "/fff/indexes"
+                local index = dir .. "/" .. vim.fn.sha256(root) .. ".fff"
+                vim.fn.mkdir(dir, "p")
+
+                opts.base_path = root
+                opts.mapped_index = vim.fn.filereadable(index) == 1 and index or nil
+                -- setup() stores opts as vim.g.fff, so set index options on opts
                 require("fff").setup(opts)
                 -- NOTE: doing this to disable combo feature
                 ---@diagnostic disable-next-line: duplicate-set-field
                 require("fff.picker_ui.combo_renderer").detect = function() end
+
+                vim.api.nvim_create_autocmd("VimLeavePre", {
+                    group = vim.api.nvim_create_augroup("FFFSaveIndex", { clear = true }),
+                    callback = function()
+                        local fff = package.loaded["fff.fuzzy"]
+                        if not fff or require("fff.conf").get().base_path ~= root then
+                            return
+                        end
+                        local ok, progress = pcall(fff.get_scan_progress)
+                        if not ok or progress.is_scanning then
+                            return
+                        end
+
+                        local saved, err = pcall(require("fff").save_index, index)
+                        if not saved then
+                            vim.notify(tostring(err), vim.log.levels.WARN)
+                        end
+                    end,
+                })
             end,
         },
     },
