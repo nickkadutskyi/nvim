@@ -325,8 +325,8 @@ vim.opt.tabline = "%!v:lua._ide_tabline()"
 --- Soft wrap ------------------------------------------------------------------
 
 vim.opt.wrap = false
--- Soft wrap at line break - disabled for now
-vim.opt.linebreak = false
+-- Break at word boundaries whenever soft wrap is enabled.
+vim.opt.linebreak = true
 -- Better indentation for wrapped lines
 if vim.fn.has("linebreak") == 1 then
     vim.opt.breakindent = true
