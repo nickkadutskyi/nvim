@@ -4,10 +4,6 @@
       "rev": "e30b7f2008e52442154b66f7c519bfd2f1e32acb",
       "src": "https://github.com/numToStr/Comment.nvim"
     },
-    "auto-dark-mode.nvim": {
-      "rev": "2b16a24c202892e61fca7df4d2d7c4c872a44165",
-      "src": "https://github.com/f-person/auto-dark-mode.nvim"
-    },
     "blink-ripgrep.nvim": {
       "rev": "0122679bef7e0272f399d4b2cb6b20d7a768962f",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
