@@ -19,7 +19,6 @@ spec.add({
 
         -- Enable color scheme
         vim.cmd("colorscheme jb")
-        require("ide.appearance").setup()
     end,
 })
 
