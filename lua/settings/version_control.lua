@@ -64,6 +64,10 @@ spec.add({
             folder_closed = "",
             folder_open = "",
         },
+        view = {
+            -- IntelliJ-style ribbons joining changed blocks across the panes.
+            connector_ribbons = { enabled = true, style = "auto" },
+        },
     },
 })
 

@@ -73,7 +73,12 @@ spec.add({
                 },
             },
         },
-        exclude = { filetypes = { snacks_picker_list = true } },
+        exclude = {
+            filetypes = {
+                snacks_picker_list = true,
+                DiffviewConnector = true, -- diffview-plus ribbon divider between diff panes
+            },
+        },
         marks = {
             Search = { text = { "--", "==" } },
             Error = { text = { "--", "==" } },

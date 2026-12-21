@@ -481,6 +481,41 @@ spec.add({
         src = g("dlyongemallo/diffview-plus.nvim"),
         data = {
             after = function(_, opts)
+                -- Must run before `diffview.scene.connector_ribbons` loads: it keeps
+                -- its own reference to `resolve_palette`. That module only loads
+                -- when a view opens, so doing it before setup is early enough.
+                local palette = require("diffview.scene.connector_ribbons.palette")
+
+                ---Color of `group` as `win` shows it. Follows links by hand because
+                ---`nvim_get_hl(0, { link = false })` resolves them through the
+                ---focused window's 'winhighlight', which turns the insertion ribbon
+                ---gray whenever the left pane (DiffAdd -> AddAsDelete) has focus.
+                ---@return diffview.RibbonColor?
+                local function hl_color(win, group)
+                    local name, seen = palette.resolve_winhl_group(win, group), {}
+                    local hl = vim.api.nvim_get_hl(0, { name = name, link = true })
+                    while hl.link and not seen[hl.link] do
+                        seen[hl.link] = true
+                        hl = vim.api.nvim_get_hl(0, { name = hl.link, link = true })
+                    end
+                    local gui, cterm = hl.bg or hl.fg, hl.ctermbg or hl.ctermfg
+                    if gui or cterm then
+                        return { gui = gui, cterm = cterm }
+                    end
+                end
+
+                -- Paint "change" ribbons and their gutter with the changed-fragment
+                -- color (DiffText) instead of the pale changed-line one (DiffChange),
+                -- like IntelliJ. Drop once upstream adds ribbon groups:
+                -- https://github.com/dlyongemallo/diffview-plus.nvim/issues/432
+                palette.resolve_palette = function(left_win, right_win)
+                    return {
+                        delete = hl_color(left_win, "DiffAdd"),
+                        add = hl_color(right_win, "DiffAdd"),
+                        change = hl_color(right_win, "DiffText") or hl_color(right_win, "DiffChange"),
+                    }
+                end
+
                 require("diffview").setup(opts)
             end,
         },
