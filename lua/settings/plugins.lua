@@ -481,6 +481,12 @@ spec.add({
         src = g("dlyongemallo/diffview-plus.nvim"),
         data = {
             after = function(_, opts)
+                -- diffview calls the deprecated `vim.F.if_nil` from an async callback,
+                -- where the deprecation warning cannot be echoed (E5560) and file
+                -- history fails to open. Drop once upstream stops calling it:
+                -- https://github.com/dlyongemallo/diffview-plus.nvim/issues/433
+                vim.F.if_nil = vim.nonnil or vim.F.if_nil
+
                 -- Must run before `diffview.scene.connector_ribbons` loads: it keeps
                 -- its own reference to `resolve_palette`. That module only loads
                 -- when a view opens, so doing it before setup is early enough.

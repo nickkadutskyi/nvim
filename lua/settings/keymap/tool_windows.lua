@@ -76,15 +76,40 @@ spec.add({
 })
 -- 8 Services (DB, Docker, Podman etc.)
 -- 9 Git (Git Log)
-local function toggle_diffview(cmd)
-    if pack.is_loaded("diffview-plus.nvim") then
-        if next(require("diffview.lib").views) == nil then
-            vim.cmd(cmd)
-        else
-            vim.cmd("DiffviewClose")
-        end
-    else
-        vim.notify("diffview-plus.nvim is not loaded", vim.log.levels.WARN)
+---Views opened by the toggles below, one per kind.
+---@type table<string, { view: table, subject?: string }>
+local toggled = {}
+
+---Toggle the diffview tab of one kind without touching the other kinds:
+---close it from inside its tab, jump to it from any other tab, and open it
+---when there is none.
+---@param kind string
+---@param cmd string
+---@param subject? string Reopen the view when it was opened for another subject.
+local function toggle_diffview(kind, cmd, subject)
+    local diffview, lib = require("diffview"), require("diffview.lib")
+    local open = toggled[kind]
+    if open and not lib.has_view(open.view) then
+        open = nil
+    end
+
+    if open and open.view.tabpage == vim.api.nvim_get_current_tabpage() then
+        diffview.close()
+        return
+    end
+    if open and open.subject == subject then
+        vim.api.nvim_set_current_tabpage(open.view.tabpage)
+        return
+    end
+    if open then
+        diffview.close(open.view.tabpage)
+    end
+
+    local views = #lib.views
+    vim.cmd(cmd)
+    local view = lib.get_current_view()
+    if view and #lib.views > views then
+        toggled[kind] = { view = view, subject = subject }
     end
 end
 spec.add({
@@ -94,21 +119,32 @@ spec.add({
             desc = "VCS: [t]oggle [v]cs [l]og for current file",
             lhs = { "<localleader>tvl" },
             rhs = function()
-                toggle_diffview("DiffviewFileHistory %")
+                -- In a diffview tab `%` is not a file: use the entry shown or selected.
+                local view = require("diffview.lib").get_current_view()
+                local file = vim.api.nvim_buf_get_name(0)
+                if view then
+                    local ok, entry = pcall(view.infer_cur_file, view)
+                    file = ok and entry and entry.absolute_path or ""
+                end
+                if file == "" then
+                    vim.notify("No file to show the log for", vim.log.levels.WARN)
+                    return
+                end
+                toggle_diffview("file_log", "DiffviewFileHistory " .. vim.fn.fnameescape(file), file)
             end,
         },
         {
             desc = "VCS: [t]oggle [v]cs [l]og",
             lhs = { "<leader>tvl" },
             rhs = function()
-                toggle_diffview("DiffviewFileHistory")
+                toggle_diffview("log", "DiffviewFileHistory")
             end,
         },
         {
             desc = "VCS: [t]oggle [v]cs [s]tatus",
             lhs = { "<leader>tvs" },
             rhs = function()
-                toggle_diffview("DiffviewOpen")
+                toggle_diffview("status", "DiffviewOpen")
             end,
         },
     },
