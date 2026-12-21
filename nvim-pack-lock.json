@@ -5,7 +5,7 @@
       "src": "https://github.com/numToStr/Comment.nvim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "8f796c5c217ea1ee55af5b0eb6bfa37ff6e48a29",
+      "rev": "c60325e7cd62c1d9aa411169bab36d6865196535",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -99,7 +99,7 @@
       "src": "https://github.com/petertriho/nvim-scrollbar"
     },
     "nvim-treesitter": {
-      "rev": "76b73e307f1f1f207780457cbdf94107dabbd01a",
+      "rev": "86aced22ca05014fedb7253581eda0f50a36ee05",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
