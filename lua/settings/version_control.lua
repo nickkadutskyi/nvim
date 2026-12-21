@@ -1,6 +1,12 @@
 local spec = require("ide.spec.builder")
 local utils = require("ide.utils")
 
+--- OPTIONS --------------------------------------------------------------------
+
+-- Highlight changed fragments as whole words, like IntelliJ, not single chars.
+vim.opt.diffopt:remove("inline:char")
+vim.opt.diffopt:append("inline:word")
+
 --- AUTOCMDS -------------------------------------------------------------------
 
 utils.run.now_if_arg_or_deferred(function()
