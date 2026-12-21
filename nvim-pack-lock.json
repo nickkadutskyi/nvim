@@ -59,7 +59,7 @@
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim"
     },
     "jb.nvim": {
-      "rev": "060bda386e22ce620658de758abfd101f2687789",
+      "rev": "f2c082f16032328349c96f934d9ccc135f24a207",
       "src": "https://github.com/nickkadutskyi/jb.nvim"
     },
     "lazydev.nvim": {
