@@ -22,7 +22,7 @@
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "diffview-plus.nvim": {
-      "rev": "1b6da475fb7dc37f3182b2f9491de0d2c49dcfc1",
+      "rev": "68ff94da86645756feea54aa1ae6dba930d1f381",
       "src": "https://github.com/dlyongemallo/diffview-plus.nvim"
     },
     "fff.nvim": {
@@ -59,7 +59,7 @@
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim"
     },
     "jb.nvim": {
-      "rev": "37e22304d95dbdcc3c0812e88fba85d0757c2da5",
+      "rev": "060bda386e22ce620658de758abfd101f2687789",
       "src": "https://github.com/nickkadutskyi/jb.nvim"
     },
     "lazydev.nvim": {
@@ -99,11 +99,11 @@
       "src": "https://github.com/petertriho/nvim-scrollbar"
     },
     "nvim-treesitter": {
-      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
+      "rev": "76b73e307f1f1f207780457cbdf94107dabbd01a",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
-      "rev": "020b45f4e7ae427bbd1f2379079c13b34319fd3b",
+      "rev": "9606338fcfa98093a17146567ca1a7dfc06fa999",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
     "nvim-treesitter-textobjects": {
