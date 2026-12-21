@@ -73,7 +73,23 @@ spec.add({
         view = {
             -- IntelliJ-style ribbons joining changed blocks across the panes.
             connector_ribbons = { enabled = true, style = "auto" },
+            -- Fold unchanged code in the unified layout too, like diff mode does
+            -- in the split one.
+            inline = { fold_unchanged = true },
         },
+        keymaps = (function()
+            -- Replaces `cycle_layout`: pin split or unified, and toggle back
+            -- onto the layout the width picks to return to auto.
+            local toggle = {
+                "n",
+                "g<C-x>",
+                function()
+                    require("ide.diffview_layout").toggle()
+                end,
+                { desc = "Toggle split and unified diff (back to auto by width)" },
+            }
+            return { view = { toggle }, file_panel = { toggle }, file_history_panel = { toggle } }
+        end)(),
     },
 })
 

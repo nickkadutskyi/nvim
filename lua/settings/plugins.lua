@@ -257,6 +257,20 @@ spec.add({
         data = {
             event = "IdeDeferred",
             after = function(_, opts)
+                -- Leave diffview tabs alone, as ufo already does for `diff` folds:
+                -- the unified layout folds with its own expr there, and ufo's
+                -- manual folds plus diffview's `foldlevel=0` collapse the whole file.
+                local ufo_utils = require("ufo.utils")
+                local is_diff_or_marker_fold = ufo_utils.isDiffOrMarkerFold
+                ufo_utils.isDiffOrMarkerFold = function(winid)
+                    if is_diff_or_marker_fold(winid) then
+                        return true
+                    end
+                    local lib = package.loaded["diffview.lib"]
+                    return lib ~= nil
+                        and vim.api.nvim_win_is_valid(winid)
+                        and lib.tabpage_to_view(vim.api.nvim_win_get_tabpage(winid)) ~= nil
+                end
                 require("ufo").setup(opts)
             end,
         },
@@ -517,6 +531,8 @@ spec.add({
                 end
 
                 require("diffview").setup(opts)
+                -- Split or unified diffs by width, like hunk's `auto` layout.
+                require("ide.diffview_layout").setup()
             end,
         },
     },
