@@ -478,7 +478,7 @@ spec.add({
     },
     -- Single tabpage interface for easily cycling through diffs for all modified files for any git rev.
     {
-        src = g("sindrets/diffview.nvim"),
+        src = g("dlyongemallo/diffview-plus.nvim"),
         data = {
             after = function(_, opts)
                 require("diffview").setup(opts)

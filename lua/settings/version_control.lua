@@ -56,7 +56,7 @@ spec.add({
 })
 
 spec.add({
-    "sindrets/diffview.nvim",
+    "dlyongemallo/diffview-plus.nvim",
     opts = {
         enhanced_diff_hl = true,
         show_help_hints = false,

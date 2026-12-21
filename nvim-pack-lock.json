@@ -21,9 +21,9 @@
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
     },
-    "diffview.nvim": {
-      "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
-      "src": "https://github.com/sindrets/diffview.nvim"
+    "diffview-plus.nvim": {
+      "rev": "1b6da475fb7dc37f3182b2f9491de0d2c49dcfc1",
+      "src": "https://github.com/dlyongemallo/diffview-plus.nvim"
     },
     "fff.nvim": {
       "rev": "3a8d621eaaa938c72724d9b9c280cf9bbb749c0b",

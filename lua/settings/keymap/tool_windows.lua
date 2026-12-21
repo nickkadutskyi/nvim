@@ -77,18 +77,18 @@ spec.add({
 -- 8 Services (DB, Docker, Podman etc.)
 -- 9 Git (Git Log)
 local function toggle_diffview(cmd)
-    if pack.is_loaded("diffview.nvim") then
+    if pack.is_loaded("diffview-plus.nvim") then
         if next(require("diffview.lib").views) == nil then
             vim.cmd(cmd)
         else
             vim.cmd("DiffviewClose")
         end
     else
-        vim.notify("diffview.nvim is not loaded", vim.log.levels.WARN)
+        vim.notify("diffview-plus.nvim is not loaded", vim.log.levels.WARN)
     end
 end
 spec.add({
-    "sindrets/diffview.nvim",
+    "dlyongemallo/diffview-plus.nvim",
     keys = {
         {
             desc = "VCS: [t]oggle [v]cs [l]og for current file",
