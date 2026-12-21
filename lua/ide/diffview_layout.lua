@@ -20,6 +20,10 @@ local I = {
     mode = "auto",
     ---Width of a side panel that has not opened yet: diffview's default.
     fallback_panel_width = 35,
+    ---Quiet time after the last resize before switching layouts.
+    settle_ms = 100,
+    ---Longest wait for a layout switch to open its files.
+    switch_timeout_ms = 2000,
     setup_done = false,
 }
 
@@ -83,6 +87,13 @@ end
 function I.sync()
     I.update_defaults()
 
+    -- `set_layout` restores the cursor in the old main window once the new
+    -- layout opens its files; a second switch before then closes that window
+    -- and the restore fails with "Invalid 'win'". Wait for the first one.
+    if I.switching then
+        return
+    end
+
     local view = require("diffview.lib").get_current_view()
     local managed, panel_conf = view and I.managed_view(view)
     if not managed or not managed.cur_layout then
@@ -91,22 +102,37 @@ function I.sync()
 
     local name = I.layouts[I.resolve(panel_conf, managed.panel)]
     local current = (managed.cur_layout.name or ""):gsub("_pinned$", "")
-    if current ~= name then
-        require("diffview.actions").set_layout(name)()
-    end
-end
-
----Coalesce a burst of resize events, and the resizes the switch itself
----causes, into one sync.
-function I.schedule_sync()
-    if I.pending then
+    if current == name then
         return
     end
-    I.pending = true
-    vim.schedule(function()
-        I.pending = false
-        I.sync()
-    end)
+
+    I.switching = true
+    local done = false
+    local function finish()
+        if not done then
+            done = true
+            I.switching = false
+            -- The width may have changed while the files were opening.
+            I.schedule_sync()
+        end
+    end
+
+    -- Subscribe first: with the files already loaded the switch can finish
+    -- before `set_layout` returns. The view emits this after the cursor
+    -- restore has run.
+    managed.emitter:once("file_open_post", finish)
+    -- In case the open is cancelled and never posts.
+    vim.defer_fn(finish, I.switch_timeout_ms)
+
+    require("diffview.actions").set_layout(name)()
+end
+
+---Sync once resizing settles: changing the font size or dragging a split
+---sends a burst of resizes that can cross the breakpoint more than once.
+function I.schedule_sync()
+    I.timer = I.timer or vim.uv.new_timer()
+    I.timer:stop()
+    I.timer:start(I.settle_ms, 0, vim.schedule_wrap(I.sync))
 end
 
 ---Call after `require("diffview").setup()`.
