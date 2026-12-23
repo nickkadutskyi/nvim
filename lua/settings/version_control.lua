@@ -63,6 +63,14 @@ spec.add({
 
 spec.add({
     "dlyongemallo/diffview-plus.nvim",
+    -- jj starts Neovim with the last two as its merge tool and diff editor.
+    cmd = {
+        "DiffviewOpen",
+        "DiffviewFileHistory",
+        "DiffviewDiffFiles",
+        "DiffviewDiffDirs",
+        "DiffviewMergeFiles",
+    },
     opts = {
         enhanced_diff_hl = true,
         show_help_hints = false,

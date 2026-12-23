@@ -242,6 +242,9 @@ function I.merge_data_fragments(fragments)
                 end)
                 :totable()
         end
+        if data.cmd ~= nil then
+            result.cmd = vim.list_extend(result.cmd or {}, type(data.cmd) == "string" and { data.cmd } or data.cmd)
+        end
         if data.keys ~= nil then
             result.keys = result.keys or {}
             vim.list_extend(result.keys, data.keys)

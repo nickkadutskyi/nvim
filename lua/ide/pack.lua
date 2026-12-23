@@ -159,6 +159,14 @@ function I.on_load(plugin_data)
         end
     end
 
+    -- Command trigger (only when deferred)
+    if deferred and data.cmd and #data.cmd > 0 then
+        deferred_load = true
+        for _, cmd in ipairs(data.cmd) do
+            I.set_placeholder_cmd(cmd, plugin_data)
+        end
+    end
+
     -- All plugins are loaded deferred by default unless specifically disabled,
     -- so if no deferred triggers then load on next tick to allow all plugins
     -- to register their triggers first.
@@ -180,6 +188,11 @@ end
 function I.load_plugin(plugin_data)
     local spec = plugin_data.spec
     local data = spec.data or {}
+
+    -- Remove placeholder commands so the plugin can define the real ones.
+    for _, cmd in ipairs(data.cmd or {}) do
+        pcall(vim.api.nvim_del_user_command, cmd)
+    end
 
     -- Remove placeholder keymaps and register real keymaps from keys field.
     -- Done before packadd so re-fed keys hit the real mapping when the plugin loads.
@@ -236,6 +249,33 @@ function I.after(plugin_data)
             data.after(plugin_data, opts)
         end, "ide.pack: after hook failed for '" .. (spec.name or "?") .. "' due to: ")
     end
+end
+
+--- Register a placeholder command that loads the plugin on first use then runs the real command.
+--- Unlike keys, it also works from `nvim -c`, which runs before deferred plugins load.
+---@param cmd string
+---@param plugin_data vim.pack.PluginData
+function I.set_placeholder_cmd(cmd, plugin_data)
+    local function load()
+        if not I.loaded[plugin_data.spec.name] then
+            I.load_plugin(plugin_data)
+        end
+    end
+
+    vim.api.nvim_create_user_command(cmd, function(ctx)
+        load()
+        local range = ctx.range == 2 and (ctx.line1 .. "," .. ctx.line2) or ctx.range == 1 and tostring(ctx.line1) or ""
+        vim.cmd(vim.trim(("%s %s%s%s %s"):format(ctx.mods, range, cmd, ctx.bang and "!" or "", ctx.args)))
+    end, {
+        nargs = "*",
+        range = true,
+        bang = true,
+        desc = "ide.pack: Load '" .. (plugin_data.spec.name or "?") .. "' on command",
+        complete = function(_, line)
+            load()
+            return vim.fn.getcompletion(line, "cmdline")
+        end,
+    })
 end
 
 --- Register a placeholder keymap that loads the plugin on first press then re-fires the key.
