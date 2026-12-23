@@ -2,10 +2,13 @@
 local M = {}
 local I = {}
 
+--- Create an autocmd for normal events, custom `ide.events`, or a mix of both.
+--- A mix makes two autocmds, so `once` applies to each of them separately.
 ---@param event vim.api.keyset.events|vim.api.keyset.events[]|ide.events|ide.events[] event(s) to trigger autocmd
----@param opts vim.api.keyset.create_autocmd
+---@param opts vim.api.keyset.create_autocmd `pattern` only filters the normal events
 ---@param group_opts? vim.api.keyset.create_augroup
----@return integer|false # autocmd id(s)
+---@return integer|false # autocmd id, or false if there were no events
+---@return integer? # id for the custom events when both kinds are given
 function M.create(event, opts, group_opts)
     local resolved = I.resolve_events(event)
 
@@ -18,34 +21,16 @@ function M.create(event, opts, group_opts)
         return false
     end
 
-    local event_names = {}
-    local resolved_patterns = {}
-
-    -- Collect event names from resolved definitions
+    -- Custom events are "User" events with a pattern. Keep them apart from the
+    -- others, because a pattern applies to every event registered in one call.
+    local events, custom_events, custom_patterns = {}, {}, {}
     for _, r in ipairs(resolved) do
-        table.insert(event_names, r.event)
         if r.pattern then
-            table.insert(resolved_patterns, r.pattern)
+            table.insert(custom_events, r.event)
+            table.insert(custom_patterns, r.pattern)
+        else
+            table.insert(events, r.event)
         end
-    end
-
-    vim.validate("ide.utils.autocmd.create.event_names", event_names, function(value)
-        return type(value) == "table" and #value > 0
-    end, "non-empty list of event names")
-
-    -- Combine resolved patterns with any patterns provided in opts
-    if #resolved_patterns > 0 then
-        local existing = opts.pattern
-        if existing then
-            if type(existing) == "string" then
-                table.insert(resolved_patterns, existing)
-            elseif type(existing) == "table" then
-                for _, p in ipairs(existing) do
-                    table.insert(resolved_patterns, p)
-                end
-            end
-        end
-        opts.pattern = resolved_patterns
     end
 
     group_opts = group_opts or {}
@@ -60,7 +45,16 @@ function M.create(event, opts, group_opts)
 
     opts.desc = opts.desc or "ide.utils autocmd"
 
-    return vim.api.nvim_create_autocmd(event_names, opts)
+    local ids = {}
+    if #events > 0 then
+        table.insert(ids, vim.api.nvim_create_autocmd(events, opts))
+    end
+    if #custom_events > 0 then
+        local custom_opts = vim.tbl_extend("force", opts, { pattern = custom_patterns })
+        table.insert(ids, vim.api.nvim_create_autocmd(vim.list.unique(custom_events), custom_opts))
+    end
+
+    return unpack(ids)
 end
 
 --- INTERNAL DATA --------------------------------------------------------------
