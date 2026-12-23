@@ -22,7 +22,6 @@ local ok, err = xpcall(function()
     vim.env.TMUX = tmux("display-message", "-p", "#{socket_path},#{pid}") .. ",0"
     vim.api.nvim_set_current_dir(root)
     vim.g.project_files = { root = root, paths = {} }
-    _G.Utils = require("legacy.utils")
     require("settings.appearance.ui")
     vim.api.nvim_exec_autocmds("User", { pattern = "IdeDeferred" })
 

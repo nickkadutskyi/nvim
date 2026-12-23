@@ -12,7 +12,7 @@ utils.run.now_if_arg_or_deferred(function()
                 -- FIXME: cache titlestring somewhere to avoid re-evaluating it
                 -- TODO: should I make async system call?
                 -- Rename tmux window using the evaluated titlestring
-                vim.fn.system({ "tmux", "rename-window", Utils.ui.titlestring() })
+                vim.fn.system({ "tmux", "rename-window", utils.title.titlestring() })
             end,
         })
     end
@@ -46,8 +46,7 @@ vim.opt.mouse = "a"
 vim.opt.cmdheight = 0
 -- File name and path in Window header
 vim.opt.title = true
--- TODO: move titlestring function to ide.utils and use it here
-vim.opt.titlestring = [[%{v:lua.Utils.ui.titlestring()}]]
+vim.opt.titlestring = [[%{v:lua.require'ide.utils.title'.titlestring()}]]
 -- Splits open in the right and bottom
 vim.opt.splitbelow = true
 vim.opt.splitright = true

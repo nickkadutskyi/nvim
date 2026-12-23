@@ -1,4 +1,6 @@
----@class kdtsk.utils.fold
+--- MODULE DEFINITION ----------------------------------------------------------
+
+---@class ide.Ufo
 local M = {}
 
 -- =============================================================================
@@ -392,73 +394,6 @@ function M.ufo_virt_text_handler_enhanced(virtText, lnum, endLnum, width, trunca
         table.insert(newVirtText, { filling, "UfoFoldedEllipsis" })
     end
 
-    return newVirtText
-end
-
--- =============================================================================
--- ALTERNATIVE HANDLERS
--- =============================================================================
-
-function M.ufo_virt_text_handler_one_line(virtText, lnum, endLnum, width, truncate, ctx)
-    -- include the bottom line in folded text for additional context
-    local filling = " ⋯ "
-    local suffix = ""
-    local sufWidth = vim.fn.strdisplaywidth(suffix)
-    local targetWidth = width - sufWidth
-    local curWidth = 0
-    table.insert(virtText, { filling, "Folded" })
-    local endVirtText = ctx.get_fold_virt_text(endLnum)
-    for i, chunk in ipairs(endVirtText) do
-        local chunkText = chunk[1]
-        local hlGroup = chunk[2]
-        if i == 1 then
-            chunkText = chunkText:gsub("^%s+", "")
-        end
-        local chunkWidth = vim.fn.strdisplaywidth(chunkText)
-        if targetWidth > curWidth + chunkWidth then
-            table.insert(virtText, { chunkText, hlGroup })
-        else
-            chunkText = truncate(chunkText, targetWidth - curWidth)
-            table.insert(virtText, { chunkText, hlGroup })
-            chunkWidth = vim.fn.strdisplaywidth(chunkText)
-            -- str width returned from truncate() may less than 2nd argument, need padding
-            if curWidth + chunkWidth < targetWidth then
-                suffix = suffix .. (" "):rep(targetWidth - curWidth - chunkWidth)
-            end
-            break
-        end
-        curWidth = curWidth + chunkWidth
-    end
-    return virtText
-end
-
--- Simple fold text that just shows line count
-function M.ufo_virt_text_handler_simple(virtText, lnum, endLnum, width, truncate, ctx)
-    local newVirtText = {}
-    local suffix = (" ⋯ %d lines"):format(endLnum - lnum)
-    local sufWidth = vim.fn.strdisplaywidth(suffix)
-    local targetWidth = width - sufWidth
-    local curWidth = 0
-
-    for _, chunk in ipairs(virtText) do
-        local chunkText = chunk[1]
-        local chunkWidth = vim.fn.strdisplaywidth(chunkText)
-        if targetWidth > curWidth + chunkWidth then
-            table.insert(newVirtText, chunk)
-        else
-            chunkText = truncate(chunkText, targetWidth - curWidth)
-            local hlGroup = chunk[2]
-            table.insert(newVirtText, { chunkText, hlGroup })
-            chunkWidth = vim.fn.strdisplaywidth(chunkText)
-            if curWidth + chunkWidth < targetWidth then
-                suffix = suffix .. (" "):rep(targetWidth - curWidth - chunkWidth)
-            end
-            break
-        end
-        curWidth = curWidth + chunkWidth
-    end
-
-    table.insert(newVirtText, { suffix, "Folded" })
     return newVirtText
 end
 

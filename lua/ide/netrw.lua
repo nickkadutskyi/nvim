@@ -1,5 +1,6 @@
 local utils = require("ide.utils")
 local spec = require("ide.spec.builder")
+local tool_window = require("ide.tool_window")
 
 --- MODULE DEFINITION ----------------------------------------------------------
 
@@ -62,7 +63,7 @@ function M.toggle_vim_explorer_float()
         I.close_project_view()
     else
         -- Create floating window
-        local _, winid, winnr = Utils.create_tool_window(
+        local _, winid, winnr = tool_window.create(
             "Project",
             "left",
             true,

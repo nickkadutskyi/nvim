@@ -20,7 +20,6 @@ spec.add({
                 { "psalm", { "psalm.xml", "psalm.xml.dist" } },
             },
         },
-        -- TODO: move php linters from kdtsk to ide utils
         linters = {
             phpcs = lint.linters.phpcs,
             phpmd = lint.linters.phpmd,

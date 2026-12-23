@@ -297,7 +297,7 @@ spec.add({
     opts = {
         open_fold_hl_timeout = 150,
         enable_get_fold_virt_text = true,
-        fold_virt_text_handler = Utils.fold.ufo_virt_text_handler_enhanced,
+        fold_virt_text_handler = require("ide.ufo").ufo_virt_text_handler_enhanced,
         close_fold_kinds_for_ft = {
             default = { "imports", "comment" },
             json = { "array" },
@@ -317,7 +317,7 @@ spec.add({
             if buftype ~= "" then
                 return nil -- Don't use ufo in non-file buffers
             end
-            return ftMap[filetype] or Utils.fold.ufo_provider_selector
+            return ftMap[filetype] or require("ide.ufo").ufo_provider_selector
         end,
     },
 })

@@ -13,8 +13,7 @@ utils.run.now_if_arg_or_deferred(function()
     utils.autocmd.create({ "BufEnter", "BufWritePost" }, {
         group = "settings.update-git-status-hl",
         callback = function(e)
-            -- TODO: Move this from kdtsk to ide
-            Utils.set_git_status_hl(e.buf)
+            require("ide.git").set_git_status_hl(e.buf)
         end,
     })
 end)

@@ -252,7 +252,7 @@ spec.add({
     --- Promise & Async in Lua
     --- Required by: nvim-ufo
     { src = g("kevinhwang91/promise-async"), data = { event = "IdeDeferred" } },
-    --- Better folding behavior with lots of behaviors defined in Utils.fold
+    --- Better folding behavior with lots of behaviors defined in ide.ufo
     --- Requires: promise-async
     {
         src = g("kevinhwang91/nvim-ufo"),

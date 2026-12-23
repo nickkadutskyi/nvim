@@ -1,4 +1,6 @@
----@class kdtsk.utils.todo
+--- MODULE DEFINITION ----------------------------------------------------------
+
+---@class ide.Todo
 local M = {}
 
 function M.add_todos_to_global()

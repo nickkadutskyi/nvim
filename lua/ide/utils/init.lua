@@ -4,6 +4,7 @@
 ---@field str ide.Utils.Str
 ---@field treesitter ide.Utils.Plugins.Treesitter
 ---@field tabline ide.Utils.Tabline
+---@field title ide.Utils.Title
 ---@field tool ide.Utils.Tool
 ---@field fs ide.Utils.Fs
 ---@field table ide.Utils.Table

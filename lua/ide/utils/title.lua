@@ -1,4 +1,6 @@
----@class kdtsk.utils.ui
+--- MODULE DEFINITION ----------------------------------------------------------
+
+---@class ide.Utils.Title
 local M = {}
 local terminal_title = {}
 local last_title

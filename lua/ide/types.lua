@@ -79,8 +79,13 @@
 ---@field enabled? ide.ToolTest|boolean
 ---@field bin? string|fun(): string|nil
 
+---@alias ide.ToolPurpose
+---| 1 # LSP
+---| 2 # Inspection
+---| 3 # Style
+
 ---@class ide.LocalSettings.Tool
----@field use_for table<kdtsk.tools.Purpose, boolean> Use the tool for the given purpose.
+---@field use_for table<ide.ToolPurpose, boolean> Use the tool for the given purpose.
 ---@field lsp_settings? table Settings to provide to the LSP.
 
 ---@alias ide.LocalSettings table<string, table<string, ide.LocalSettings.Tool>>

@@ -8,7 +8,6 @@ utils.run.now_if_arg_or_later(function()
     -- to use to highlight scrollbar marks
     -- Activate Todo Comments integration only in allowed dirs
     local allowed_check_todos = nil
-    -- TODO: move Utils used here from kdtsk to ide
     utils.autocmd.create({ "BufWritePost", "BufReadPost" }, {
         group = "settings.check-todos",
         callback = function(_)
@@ -19,7 +18,7 @@ utils.run.now_if_arg_or_later(function()
                 })
             end
             if allowed_check_todos then
-                Utils.todo.add_todos_to_global()
+                require("ide.todo").add_todos_to_global()
             else
                 vim.api.nvim_clear_autocmds({
                     group = "settings.check-todos",

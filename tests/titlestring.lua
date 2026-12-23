@@ -8,7 +8,7 @@ local sibling = root .. "-other"
 local plain = root .. "-plain"
 local home = vim.env.HOME
 local terminal_jobs = {}
-local ui = require("legacy.utils.ui")
+local ui = require("ide.utils.title")
 local function write(path)
     vim.fn.mkdir(vim.fs.dirname(path), "p")
     vim.fn.writefile({}, path)
@@ -23,7 +23,7 @@ local function title(path, expected)
     local full = vim.fs.basename(vim.fn.getcwd()) .. " - " .. expected
     assert(ui.titlestring() == full, vim.inspect({ path = path, expected = full, actual = ui.titlestring() }))
     local evaluated =
-        vim.api.nvim_eval_statusline('%{v:lua.require("legacy.utils.ui").titlestring()}', { maxwidth = 10000 }).str
+        vim.api.nvim_eval_statusline([[%{v:lua.require'ide.utils.title'.titlestring()}]], { maxwidth = 10000 }).str
     assert(evaluated == full, evaluated)
 end
 
@@ -39,7 +39,7 @@ local ok, err = xpcall(function()
         "%{1+1}.lua",
     }
     local paths = {
-        "lua/legacy/utils/ui.lua",
+        "lua/ide/utils/ui.lua",
         "lua/settings/appearance/ui.lua",
         "one/shared/deep/file.lua",
         "two/shared/deep/file.lua",
@@ -91,7 +91,7 @@ local ok, err = xpcall(function()
     vim.env.HOME = home
     title(sibling .. "/linked.lua", sibling .. "/linked.lua")
     vim.api.nvim_buf_delete(0, { force = true })
-    title("lua/legacy/utils/ui.lua", "utils/ui.lua")
+    title("lua/ide/utils/ui.lua", "utils/ui.lua")
     title("lua/settings/appearance/ui.lua", "appearance/ui.lua")
     title("one/shared/deep/file.lua", "one/shared/deep/file.lua")
     title("two/shared/deep/file.lua", "two/shared/deep/file.lua")
@@ -110,7 +110,7 @@ local ok, err = xpcall(function()
     end
 
     -- Non-file floats such as pickers keep the previous title; file floats still update it.
-    title("lua/legacy/utils/ui.lua", "utils/ui.lua")
+    title("lua/ide/utils/ui.lua", "utils/ui.lua")
     local previous = ui.titlestring()
     local function float(buf)
         return vim.api.nvim_open_win(buf, true, { relative = "editor", row = 1, col = 1, width = 20, height = 5 })
@@ -134,10 +134,10 @@ local ok, err = xpcall(function()
     vim.cmd.edit("new/utils/ui.lua")
     vim.fn.mkdir(root .. "/new/utils", "p")
     vim.cmd.write()
-    vim.cmd.edit("lua/legacy/utils/ui.lua")
+    vim.cmd.edit("lua/ide/utils/ui.lua")
     assert(
         vim.wait(5000, function()
-            return ui.titlestring() == vim.fs.basename(root) .. " - legacy/utils/ui.lua"
+            return ui.titlestring() == vim.fs.basename(root) .. " - ide/utils/ui.lua"
         end),
         "saved duplicate did not refresh titles"
     )
@@ -172,7 +172,7 @@ local ok, err = xpcall(function()
         end),
         "non-Git project index missing"
     )
-    title("lua/legacy/utils/ui.lua", "utils/ui.lua")
+    title("lua/ide/utils/ui.lua", "utils/ui.lua")
     title("lua/settings/appearance/ui.lua", "appearance/ui.lua")
     title("one/shared/deep/file.lua", "one/shared/deep/file.lua")
     title("main.lua", "main.lua")
@@ -190,12 +190,12 @@ local ok, err = xpcall(function()
     end
 
     -- External additions and removals should be reflected when focus returns.
-    title("lua/legacy/utils/ui.lua", "utils/ui.lua")
+    title("lua/ide/utils/ui.lua", "utils/ui.lua")
     write(plain .. "/external/utils/ui.lua")
     vim.api.nvim_exec_autocmds("FocusGained", {})
     assert(
         vim.wait(5000, function()
-            return ui.titlestring() == vim.fs.basename(plain) .. " - legacy/utils/ui.lua"
+            return ui.titlestring() == vim.fs.basename(plain) .. " - ide/utils/ui.lua"
         end),
         "external duplicate did not refresh titles"
     )
