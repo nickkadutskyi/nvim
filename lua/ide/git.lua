@@ -45,12 +45,15 @@ end
 function M.set_git_status_hl(bufnr)
     local bufnr_valid = vim.api.nvim_buf_is_valid(bufnr)
     local file = bufnr_valid and vim.fn.fnamemodify(vim.fn.bufname(bufnr), ":p") or nil
-    if file and vim.fn.filereadable(file) == 1 then
+    local on_disk = file ~= nil and vim.fn.filereadable(file) == 1
+    -- A file deleted outside of Neovim still has a buffer and a git status
+    local is_missing = file ~= nil and file ~= "" and vim.bo[bufnr].buftype == "" and not vim.uv.fs_stat(file)
+    if file and (on_disk or is_missing) then
         local cwd = vim.fn.getcwd()
         local is_in_cwd = file:find(cwd, 1, true) == 1
         if is_in_cwd then
             local path_stat = vim.loop.fs_stat(file)
-            if path_stat and path_stat.type == "file" then
+            if is_missing or (path_stat and path_stat.type == "file") then
                 M.git_status(file, function(status_code)
                     local still_bufnr_valid = vim.api.nvim_buf_is_valid(bufnr)
                     if not still_bufnr_valid then
@@ -60,12 +63,12 @@ function M.set_git_status_hl(bufnr)
                         vim.b[bufnr].custom_git_status_hl = "VCS_Unknown_StatusLine"
                     elseif status_code == "!!" then
                         vim.b[bufnr].custom_git_status_hl = "VCS_Ignored_StatusLine"
+                    elseif status_code:match("^[^DU]D") then
+                        vim.b[bufnr].custom_git_status_hl = "VCS_DeletedFromFileSystem_StatusLine"
                     elseif status_code:match("^A[^A]") then
                         vim.b[bufnr].custom_git_status_hl = "VCS_Added_StatusLine"
                     elseif status_code:match("^D ") then
                         vim.b[bufnr].custom_git_status_hl = "VCS_Deleted_StatusLine"
-                    elseif status_code:match("^[^D]D]") then
-                        vim.b[bufnr].custom_git_status_hl = "VCS_DeletedFromFileSystem_StatusLine"
                     elseif status_code:match("[MT]") then
                         vim.b[bufnr].custom_git_status_hl = "VCS_Modified_StatusLine"
                     elseif status_code:match("[R]") then
@@ -81,7 +84,7 @@ function M.set_git_status_hl(bufnr)
                     end
                 end)
             end
-        else -- Not in the current project
+        elseif on_disk then -- Not in the current project
             vim.b[bufnr].custom_git_status_hl = "Appearance_FileColors_NonProjectFile"
             local ok, lualine = pcall(require, "lualine")
             if ok and bufnr == vim.fn.bufnr() then
