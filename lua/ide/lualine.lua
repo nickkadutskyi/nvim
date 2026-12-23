@@ -62,8 +62,8 @@ function M.gitstat_subsec_has_unsaved_buffers()
     if current_time - _G._buffer_modified_last_check_time > 500 then
         local count, _ = I.count_modified_buffers()
         _G._buffer_modified_count = count
+        _G._buffer_modified_last_check_time = current_time
     end
-    _G._buffer_modified_last_check_time = current_time
 
     if _G._buffer_modified_count > 0 then
         return "󰽃"
