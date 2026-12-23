@@ -69,7 +69,9 @@ spec.add({
     {
         src = g("nvim-treesitter/nvim-treesitter"),
         data = {
-            event = { "BufReadPre", "BufNewFile" },
+            -- IdeDeferred loads it without a file too, so the build hook always
+            -- runs and the grammars match the queries after an update.
+            event = { "BufReadPre", "BufNewFile", "IdeDeferred" },
             opts_extend = { "ensure_installed" },
             build = function()
                 vim.cmd("TSUpdate")
