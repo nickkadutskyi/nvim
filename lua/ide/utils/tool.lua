@@ -109,7 +109,7 @@ function M.find_executable(paths, default, cwd)
     for _, path in ipairs(paths) do
         local normpath = vim.fs.normalize(path)
         local is_absolute = vim.startswith(normpath, "/")
-        if is_absolute and vim.fn.executable(normpath) then
+        if is_absolute and vim.fn.executable(normpath) == 1 then
             I.cache.executables[cache_key] = { result = normpath, found = true }
             return true, normpath
         end
@@ -124,7 +124,8 @@ function M.find_executable(paths, default, cwd)
             dir = normpath
             subpath = ""
         end
-        local results = vim.fs.find(dir, { upward = true, path = cwd, limit = math.huge })
+        -- An absolute path has nothing to search for in the parent directories
+        local results = is_absolute and {} or vim.fs.find(dir, { upward = true, path = cwd, limit = math.huge })
         for _, result in ipairs(results) do
             local fullpath = result .. subpath
             if vim.fn.executable(fullpath) == 1 then
