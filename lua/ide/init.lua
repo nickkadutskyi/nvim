@@ -7,6 +7,7 @@ local I = {}
 
 ---@param opts settings.Opts
 function M.setup(opts)
+    vim.g.ide_start_dir = vim.fn.getcwd()
     -- If opened a dir then set it as the cwd and if opened a file then set the
     -- file's parent dir as the cwd to narrow down the scope for fzf
     -- Later project.nvim will adjust cwd based on .git or LSP

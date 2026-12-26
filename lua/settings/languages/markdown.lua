@@ -39,7 +39,12 @@ vim.api.nvim_create_user_command("MarkdownPreview", function()
         return fail("markdown-preview is not installed")
     end
 
-    -- Starts like Neovim, then follows the system between light and dark
+    -- Names the pane after the file, relative to the directory Neovim was started
+    -- in. Stays absolute if the file is elsewhere or was opened that way.
+    local relative = not vim.list_contains(vim.v.argv, path) and vim.fs.relpath(vim.g.ide_start_dir, path)
+    local title = "--title=" .. (relative or path)
+
+    -- Starts like Neovim, then follows the terminal between light and dark
     local cmd
     if vim.env.REX_BLOCK then
         cmd = {
@@ -52,14 +57,16 @@ vim.api.nvim_create_user_command("MarkdownPreview", function()
             preview,
             "--start-appearance",
             vim.o.background,
+            title,
             path,
         }
     elseif vim.env.TERM_PROGRAM == "ghostty" and vim.fn.has("mac") == 1 then
         -- Typed into the new shell, because Ghostty keeps the split open after a
         -- `command` exits. The leading space keeps it out of the shell history.
-        local command = (" exec %s --start-appearance %s %s"):format(
+        local command = (" exec %s --start-appearance %s %s %s"):format(
             vim.fn.shellescape(preview),
             vim.o.background,
+            vim.fn.shellescape(title),
             vim.fn.shellescape(path)
         )
         cmd = { "osascript", "-e", ghostty_split, command }
