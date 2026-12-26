@@ -14,18 +14,179 @@ I.opts = nil
 function M.setup(opts)
     I.opts = opts
 
-    local desc = "Markdown: preview the current file in a split to the right"
-    if opts.command then
-        vim.api.nvim_create_user_command(opts.command, M.open, { desc = desc })
-    end
-    if opts.key then
-        vim.keymap.set("n", opts.key, M.open, { desc = desc })
+    local actions = {
+        edit_preview = { M.edit_preview, "Markdown: [m]arkdown [e]ditor and preview side by side" },
+        preview = { M.preview, "Markdown: [m]arkdown [p]review in full screen" },
+        close = { M.close, "Markdown: [m]arkdown preview [c]lose" },
+    }
+    for name, action in pairs(opts.actions) do
+        local run, desc = unpack(actions[name])
+        if action.command then
+            vim.api.nvim_create_user_command(action.command, run, { desc = desc })
+        end
+        if action.key then
+            vim.keymap.set("n", action.key, run, { desc = desc })
+        end
     end
 end
 
---- Opens a preview of the current buffer's file
-function M.open()
+--- Shows the preview of the current file next to Neovim, which keeps the focus
+function M.edit_preview()
+    I.open(false)
+end
+
+--- Shows the preview of the current file over the whole tab and focuses it
+function M.preview()
+    I.open(true)
+end
+
+--- Closes the preview of the current file
+function M.close()
     local buf = vim.api.nvim_get_current_buf()
+    local preview = I.previews[buf]
+    if not preview then
+        return I.fail("No preview is open for this file")
+    end
+    I.disconnect(buf, preview)
+    -- Without a pane it is still opening, and closes as soon as it is there
+    preview.closed = true
+    if preview.pane then
+        I.run(preview.terminal.close(preview.pane))
+    end
+end
+
+--- INTERNAL DATA --------------------------------------------------------------
+
+---@class ide.MarkdownPreview.Preview
+---@field terminal ide.MarkdownPreview.Terminal
+---@field full boolean whether to show it over the whole tab once it is open
+---@field closed? boolean
+---@field pane? string ID of its pane, once it is open
+---@field server? uv.uv_pipe_t waits for the preview to connect
+---@field pipe? uv.uv_pipe_t open for as long as the preview is
+---@field group? integer autocmds that send the position
+
+--- Open previews by buffer
+---@type table<integer, ide.MarkdownPreview.Preview>
+I.previews = {}
+
+--- `open`, `show` and `close` make commands
+---@class ide.MarkdownPreview.Terminal
+---@field open fun(args: string[]): string[] runs `args` in a split to the right and keeps the focus in Neovim
+---@field get_pane fun(output: string): string gets the ID of the new pane from what `open` printed
+---@field show fun(pane: string): string[] focuses the pane and makes it fill the tab
+---@field close fun(pane: string): string[]
+
+---@type ide.MarkdownPreview.Terminal
+I.rex = {
+    -- The ID of Neovim's pane also stands for the session it is in
+    open = function(args)
+        local block = vim.env.REX_BLOCK
+        return vim.list_extend({ "rex", "split", "-s", block, "-b", block, "--focus=false", "--json", "--" }, args)
+    end,
+    get_pane = function(output)
+        -- Not `anchor_id`, that is the pane Neovim is in
+        return vim.json.decode(output).block_ids[1]
+    end,
+    show = function(pane)
+        local script = 'rex zoom -s "$1" "$2" --on && rex focus -s "$1" "$2"'
+        return { "sh", "-c", script, "sh", vim.env.REX_BLOCK, pane }
+    end,
+    close = function(pane)
+        return { "rex", "block", "close", "-s", vim.env.REX_BLOCK, pane }
+    end,
+}
+
+---@type ide.MarkdownPreview.Terminal
+I.ghostty = {
+    open = function(args)
+        -- Typed into the new shell, because Ghostty keeps the split open after a
+        -- `command` exits. The leading space keeps it out of the shell history.
+        local command = " exec " .. table.concat(vim.tbl_map(vim.fn.shellescape, args), " ")
+        local script = [[
+on run argv
+    tell application "Ghostty"
+        set editor to focused terminal of selected tab of front window
+        set settings to new surface configuration
+        set initial input of settings to item 1 of argv & linefeed
+        set preview to split editor direction right with configuration settings
+        focus editor
+        return id of preview
+    end tell
+end run
+]]
+        return { "osascript", "-e", script, command }
+    end,
+    get_pane = vim.trim,
+    show = function(pane)
+        local script = [[
+on run argv
+    tell application "Ghostty"
+        set preview to first terminal whose id is item 1 of argv
+        focus preview
+        perform action "toggle_split_zoom" on preview
+    end tell
+end run
+]]
+        return { "osascript", "-e", script, pane }
+    end,
+    close = function(pane)
+        local script = [[
+on run argv
+    tell application "Ghostty" to close (first terminal whose id is item 1 of argv)
+end run
+]]
+        return { "osascript", "-e", script, pane }
+    end,
+}
+
+--- INTERNAL FUNCTIONS ---------------------------------------------------------
+
+---@param message string
+function I.fail(message)
+    vim.notify(message, vim.log.levels.ERROR, { title = "Markdown Preview" })
+end
+
+--- Runs a command and shows its error if it fails
+---@param cmd string[]
+---@param done? fun(output: string?) gets no output if the command failed
+function I.run(cmd, done)
+    vim.system(cmd, { text = true }, function(result)
+        vim.schedule(function()
+            if result.code ~= 0 then
+                I.fail(vim.trim(result.stderr))
+            end
+            if done then
+                done(result.code == 0 and result.stdout or nil)
+            end
+        end)
+    end)
+end
+
+--- The terminal Neovim runs in, if it can show previews
+---@return ide.MarkdownPreview.Terminal?
+function I.get_terminal()
+    if vim.env.REX_BLOCK then
+        return I.rex
+    end
+    if vim.env.TERM_PROGRAM == "ghostty" and vim.fn.has("mac") == 1 then
+        return I.ghostty
+    end
+end
+
+--- Opens a preview of the current file, or uses the one that is already open
+---@param full boolean whether to show it over the whole tab
+function I.open(full)
+    local buf = vim.api.nvim_get_current_buf()
+    local current = I.previews[buf]
+    if current then
+        current.full = full
+        if full and current.pane then
+            I.run(current.terminal.show(current.pane))
+        end
+        return
+    end
+
     local path = vim.api.nvim_buf_get_name(buf)
     -- Symlinks count as the file they point to, like in markdown-preview
     local extension = vim.fn.fnamemodify(vim.fn.resolve(path), ":e"):lower()
@@ -41,73 +202,34 @@ function M.open()
         return I.fail(I.opts.program .. " is not installed")
     end
 
-    local split = I.get_split()
-    if not split then
+    local terminal = I.get_terminal()
+    if not terminal then
         return I.fail("Only works in Rex, or in Ghostty on macOS")
     end
 
+    ---@type ide.MarkdownPreview.Preview
+    local preview = { terminal = terminal, full = full }
+    local socket = I.listen(buf, preview)
+    if not socket then
+        return I.fail("Could not create a socket for the preview")
+    end
+    I.previews[buf] = preview
+
     -- Starts like Neovim, then follows the terminal between light and dark
     local args = { program, "--start-appearance", vim.o.background, "--title=" .. I.get_title(path) }
-    local socket, server
-    if I.opts.sync_scroll then
-        socket, server = I.share_position(buf)
-    end
-    if socket then
-        table.insert(args, "--follow=" .. socket)
-    end
-    table.insert(args, path)
-
-    vim.system(split(args), { text = true }, function(result)
-        if result.code == 0 then
-            return
+    vim.list_extend(args, { "--follow=" .. socket, path })
+    I.run(terminal.open(args), function(output)
+        preview.pane = output and terminal.get_pane(output)
+        if not preview.pane then
+            return I.disconnect(buf, preview)
         end
-        vim.schedule(function()
-            if server and not server:is_closing() then
-                server:close()
-            end
-            I.fail(vim.trim(result.stderr))
-        end)
+        if preview.closed then
+            return I.run(terminal.close(preview.pane))
+        end
+        if preview.full then
+            I.run(terminal.show(preview.pane))
+        end
     end)
-end
-
---- INTERNAL DATA --------------------------------------------------------------
-
--- Runs a command in a split to the right and keeps the focus in Neovim
-I.ghostty_split = [[
-on run argv
-    tell application "Ghostty"
-        set editor to focused terminal of selected tab of front window
-        set preview to new surface configuration
-        set initial input of preview to item 1 of argv & linefeed
-        split editor direction right with configuration preview
-        focus editor
-    end tell
-end run
-]]
-
---- INTERNAL FUNCTIONS ---------------------------------------------------------
-
----@param message string
-function I.fail(message)
-    vim.notify(message, vim.log.levels.ERROR, { title = "Markdown Preview" })
-end
-
---- Finds how to open a split in the terminal Neovim runs in
----@return (fun(args: string[]): string[])? # makes the command that runs `args` in a split
-function I.get_split()
-    if vim.env.REX_BLOCK then
-        return function(args)
-            return vim.list_extend({ "rex", "split", "--block", vim.env.REX_BLOCK, "--focus=false", "--" }, args)
-        end
-    end
-    if vim.env.TERM_PROGRAM == "ghostty" and vim.fn.has("mac") == 1 then
-        return function(args)
-            -- Typed into the new shell, because Ghostty keeps the split open after a
-            -- `command` exits. The leading space keeps it out of the shell history.
-            local command = " exec " .. table.concat(vim.tbl_map(vim.fn.shellescape, args), " ")
-            return { "osascript", "-e", I.ghostty_split, command }
-        end
-    end
 end
 
 --- Names the pane after the file, relative to the directory Neovim was started
@@ -119,13 +241,12 @@ function I.get_title(path)
     return relative or path
 end
 
---- Tells a preview where the cursor is in the buffer and in its window, so the
---- preview scrolls with both. All of it ends when the preview closes, because
---- that closes the connection.
+--- Makes a socket for the preview. The connection shows whether the preview is
+--- still open, and carries the position to scroll to.
 ---@param buf integer
----@return string? socket the preview connects to
----@return uv.uv_pipe_t? server
-function I.share_position(buf)
+---@param preview ide.MarkdownPreview.Preview
+---@return string? socket
+function I.listen(buf, preview)
     local socket = vim.fn.tempname()
     local server = assert(vim.uv.new_pipe())
     if not server:bind(socket) then
@@ -133,22 +254,53 @@ function I.share_position(buf)
         return
     end
 
+    preview.server = server
     server:listen(1, function()
-        local preview = assert(vim.uv.new_pipe())
-        server:accept(preview)
+        local pipe = assert(vim.uv.new_pipe())
+        server:accept(pipe)
         server:close()
+        preview.pipe = pipe
+        pipe:read_start(function(_, data)
+            if not data then
+                vim.schedule(function()
+                    I.disconnect(buf, preview)
+                end)
+            end
+        end)
         vim.schedule(function()
-            I.send_positions(buf, preview, "ide.markdown-preview:" .. socket)
+            if I.opts.sync_scroll and not pipe:is_closing() then
+                I.send_positions(buf, preview)
+            end
         end)
     end)
-    return socket, server
+    return socket
 end
 
+--- Forgets a preview and removes its socket
 ---@param buf integer
----@param preview uv.uv_pipe_t
----@param name string augroup name, one for each preview
-function I.send_positions(buf, preview, name)
-    local group = vim.api.nvim_create_augroup(name, {})
+---@param preview ide.MarkdownPreview.Preview
+function I.disconnect(buf, preview)
+    if I.previews[buf] == preview then
+        I.previews[buf] = nil
+    end
+    if preview.group then
+        vim.api.nvim_del_augroup_by_id(preview.group)
+        preview.group = nil
+    end
+    for _, handle in pairs({ preview.server, preview.pipe }) do
+        if not handle:is_closing() then
+            handle:close()
+        end
+    end
+end
+
+--- Tells the preview where the cursor is in the buffer and in its window, so the
+--- preview scrolls with both
+---@param buf integer
+---@param preview ide.MarkdownPreview.Preview
+function I.send_positions(buf, preview)
+    local group = vim.api.nvim_create_augroup("ide.markdown-preview-" .. buf, {})
+    preview.group = group
     local last
     local function send(win)
         if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then
@@ -157,21 +309,10 @@ function I.send_positions(buf, preview, name)
         local position = vim.json.encode(I.get_position(win))
         if position ~= last then
             last = position
-            preview:write(position .. "\n")
-        end
-    end
-    local function stop()
-        pcall(vim.api.nvim_del_augroup_by_id, group)
-        if not preview:is_closing() then
-            preview:close()
+            preview.pipe:write(position .. "\n")
         end
     end
 
-    preview:read_start(function(_, data)
-        if not data then
-            vim.schedule(stop)
-        end
-    end)
     vim.api.nvim_create_autocmd("WinScrolled", {
         group = group,
         callback = function()
@@ -189,7 +330,13 @@ function I.send_positions(buf, preview, name)
             send(vim.api.nvim_get_current_win())
         end,
     })
-    vim.api.nvim_create_autocmd("BufWipeout", { group = group, buffer = buf, callback = stop })
+    vim.api.nvim_create_autocmd("BufWipeout", {
+        group = group,
+        buffer = buf,
+        callback = function()
+            I.disconnect(buf, preview)
+        end,
+    })
     send(vim.fn.bufwinid(buf))
 end
 

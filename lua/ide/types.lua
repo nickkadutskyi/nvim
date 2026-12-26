@@ -74,9 +74,12 @@
 ---@field clients? table<string, ide.Lsp.Client>
 ---@field logs? {max_size?: number, max_backup_files?: number}
 
----@class ide.Opts.MarkdownPreview
+---@class ide.Opts.MarkdownPreview.Action
 ---@field command? string name of the user command, none if not set
----@field key? string normal mode key that opens the preview, none if not set
+---@field key? string normal mode key, none if not set
+
+---@class ide.Opts.MarkdownPreview
+---@field actions table<"edit_preview"|"preview"|"close", ide.Opts.MarkdownPreview.Action>
 ---@field program string program that shows the preview
 ---@field extensions string[] file extensions that can be previewed
 ---@field sync_scroll boolean whether the preview scrolls with the cursor and the window

@@ -89,7 +89,7 @@ spec.add({
                 { "<leader>i", group = "[i]nspect", icon = { icon = "", hl = "WhichKeyValue" } },
                 {
                     "<leader>m",
-                    group = "plugin [m]anager",
+                    group = "plugin [m]anager, [m]arkdown",
                     icon = { icon = "", hl = "WhichKeyValue" },
 
                     { "<leader>mf", group = "[f]orce", icon = { icon = "", hl = "WhichKeyValue" } },
