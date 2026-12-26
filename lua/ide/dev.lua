@@ -79,12 +79,15 @@ function M.add(specs, opts)
         local link_path = vim.fs.joinpath(plug_dir, plug.spec.data.dev_name or plug.spec.name)
 
         if target then
-            -- Remove existing entry if it exists (stale symlink, dir, etc.)
-            if vim.uv.fs_lstat(link_path) then
-                vim.fn.delete(link_path, "rf")
-            end
+            -- Keep a correct link. Another Neovim that starts right now needs it.
+            if vim.uv.fs_readlink(link_path) ~= target then
+                -- Remove existing entry if it exists (stale symlink, dir, etc.)
+                if vim.uv.fs_lstat(link_path) then
+                    vim.fn.delete(link_path, "rf")
+                end
 
-            vim.uv.fs_symlink(target, link_path)
+                vim.uv.fs_symlink(target, link_path)
+            end
             I.installed[plug.spec.name] = true
 
             if opts.load then
