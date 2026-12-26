@@ -28,6 +28,12 @@ function M.setup(opts)
             vim.keymap.set("n", action.key, run, { desc = desc })
         end
     end
+
+    vim.api.nvim_create_autocmd("VimLeavePre", {
+        group = vim.api.nvim_create_augroup("ide.markdown-preview", {}),
+        desc = "Markdown: close the previews with Neovim",
+        callback = I.close_all,
+    })
 end
 
 --- Shows the preview of the current file next to Neovim, which keeps the focus
@@ -93,7 +99,8 @@ I.rex = {
         return { "sh", "-c", script, "sh", vim.env.REX_BLOCK, pane }
     end,
     close = function(pane)
-        return { "rex", "block", "close", "-s", vim.env.REX_BLOCK, pane }
+        -- Finds the session by the preview, because Neovim's pane may be gone
+        return { "rex", "block", "close", "-s", pane, pane }
     end,
 }
 
@@ -230,6 +237,20 @@ function I.open(full)
             I.run(terminal.show(preview.pane))
         end
     end)
+end
+
+--- Closes all previews while Neovim exits
+function I.close_all()
+    for _, preview in pairs(I.previews) do
+        -- One that is still opening has no pane yet
+        vim.wait(1000, function()
+            return preview.pane ~= nil
+        end, 20)
+        if preview.pane then
+            -- Neovim doesn't wait for it, so quitting stays fast
+            vim.system(preview.terminal.close(preview.pane), { detach = true, stdout = false, stderr = false })
+        end
+    end
 end
 
 --- Names the pane after the file, relative to the directory Neovim was started
