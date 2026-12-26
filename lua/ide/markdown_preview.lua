@@ -54,8 +54,6 @@ function M.close()
         return I.fail("No preview is open for this file")
     end
     I.disconnect(buf, preview)
-    -- Without a pane it is still opening, and closes as soon as it is there
-    preview.closed = true
     if preview.pane then
         I.run(preview.terminal.close(preview.pane))
     end
@@ -66,10 +64,8 @@ end
 ---@class ide.MarkdownPreview.Preview
 ---@field terminal ide.MarkdownPreview.Terminal
 ---@field full boolean whether to show it over the whole tab once it is open
----@field closed? boolean
 ---@field pane? string ID of its pane, once it is open
----@field server? uv.uv_pipe_t waits for the preview to connect
----@field pipe? uv.uv_pipe_t open for as long as the preview is
+---@field pipe? uv.uv_pipe_t listener until the preview connects, then its connection
 ---@field group? integer autocmds that send the position
 
 --- Open previews by buffer
@@ -195,10 +191,10 @@ function I.open(full)
     end
 
     local path = vim.api.nvim_buf_get_name(buf)
-    -- Symlinks count as the file they point to, like in markdown-preview
+    -- Check the target of a symlink, just like markdown-preview.
     local extension = vim.fn.fnamemodify(vim.fn.resolve(path), ":e"):lower()
     if vim.bo[buf].buftype ~= "" or not vim.list_contains(I.opts.extensions, extension) then
-        return I.fail("Not a Markdown file")
+        return I.fail("The current file is not compatible with " .. I.opts.program)
     end
     if vim.fn.filereadable(path) == 0 then
         return I.fail("Save the file first, the preview reads it from disk")
@@ -230,7 +226,7 @@ function I.open(full)
         if not preview.pane then
             return I.disconnect(buf, preview)
         end
-        if preview.closed then
+        if I.previews[buf] ~= preview then
             return I.run(terminal.close(preview.pane))
         end
         if preview.full then
@@ -275,7 +271,7 @@ function I.listen(buf, preview)
         return
     end
 
-    preview.server = server
+    preview.pipe = server
     server:listen(1, function()
         local pipe = assert(vim.uv.new_pipe())
         server:accept(pipe)
@@ -308,10 +304,8 @@ function I.disconnect(buf, preview)
         vim.api.nvim_del_augroup_by_id(preview.group)
         preview.group = nil
     end
-    for _, handle in pairs({ preview.server, preview.pipe }) do
-        if not handle:is_closing() then
-            handle:close()
-        end
+    if not preview.pipe:is_closing() then
+        preview.pipe:close()
     end
 end
 
