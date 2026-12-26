@@ -5,7 +5,7 @@
       "src": "https://github.com/numToStr/Comment.nvim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "c60325e7cd62c1d9aa411169bab36d6865196535",
+      "rev": "159ba4a2ab2bf1c96d83123536f227f48f6dfe83",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -22,7 +22,7 @@
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "diffview-plus.nvim": {
-      "rev": "85618f29e24d19aa03b289eb2037d05f23f866c2",
+      "rev": "a33b75f7a611e5861599d7d52577c1625244a49c",
       "src": "https://github.com/dlyongemallo/diffview-plus.nvim"
     },
     "fff.nvim": {
@@ -63,7 +63,7 @@
       "src": "https://github.com/nickkadutskyi/jb.nvim"
     },
     "lazydev.nvim": {
-      "rev": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+      "rev": "0583847fc59842925555f133113fe920dbce07c8",
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "lualine-harpoon.nvim": {
@@ -87,7 +87,7 @@
       "src": "https://github.com/mfussenegger/nvim-lint"
     },
     "nvim-lspconfig": {
-      "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
+      "rev": "f8af3741eff36b4034edcf7f624e461ce3e0d055",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-navic": {
@@ -99,7 +99,7 @@
       "src": "https://github.com/petertriho/nvim-scrollbar"
     },
     "nvim-treesitter": {
-      "rev": "bd2f04e914c14758628908b07439165861055615",
+      "rev": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
@@ -123,7 +123,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "promise-async": {
-      "rev": "119e8961014c9bfaf1487bf3c2a393d254f337e2",
+      "rev": "a1502a8d33b06cf27aa8d5b4abd4491fad7e2450",
       "src": "https://github.com/kevinhwang91/promise-async"
     },
     "snacks.nvim": {
