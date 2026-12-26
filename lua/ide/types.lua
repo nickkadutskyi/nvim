@@ -74,6 +74,13 @@
 ---@field clients? table<string, ide.Lsp.Client>
 ---@field logs? {max_size?: number, max_backup_files?: number}
 
+---@class ide.Opts.MarkdownPreview
+---@field command? string name of the user command, none if not set
+---@field key? string normal mode key that opens the preview, none if not set
+---@field program string program that shows the preview
+---@field extensions string[] file extensions that can be previewed
+---@field sync_scroll boolean whether the preview scrolls with the cursor and the window
+
 ---@class ide.Lsp.Client : vim.lsp.Config
 ---@field nix_pkg? string|false
 ---@field enabled? ide.ToolTest|boolean
