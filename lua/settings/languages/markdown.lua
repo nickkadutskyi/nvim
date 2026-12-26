@@ -39,6 +39,7 @@ vim.api.nvim_create_user_command("MarkdownPreview", function()
         return fail("markdown-preview is not installed")
     end
 
+    -- Starts like Neovim, then follows the system between light and dark
     local cmd
     if vim.env.REX_BLOCK then
         cmd = {
@@ -49,14 +50,14 @@ vim.api.nvim_create_user_command("MarkdownPreview", function()
             "--focus=false",
             "--",
             preview,
-            "--appearance",
+            "--start-appearance",
             vim.o.background,
             path,
         }
     elseif vim.env.TERM_PROGRAM == "ghostty" and vim.fn.has("mac") == 1 then
         -- Typed into the new shell, because Ghostty keeps the split open after a
         -- `command` exits. The leading space keeps it out of the shell history.
-        local command = (" exec %s --appearance %s %s"):format(
+        local command = (" exec %s --start-appearance %s %s"):format(
             vim.fn.shellescape(preview),
             vim.o.background,
             vim.fn.shellescape(path)
