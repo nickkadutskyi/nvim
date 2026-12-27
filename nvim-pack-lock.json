@@ -5,7 +5,7 @@
       "src": "https://github.com/numToStr/Comment.nvim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "159ba4a2ab2bf1c96d83123536f227f48f6dfe83",
+      "rev": "a86a6d8c7f89c1995d1bc250c4d99ad58ff0e0b1",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -26,7 +26,7 @@
       "src": "https://github.com/dlyongemallo/diffview-plus.nvim"
     },
     "fff.nvim": {
-      "rev": "3a8d621eaaa938c72724d9b9c280cf9bbb749c0b",
+      "rev": "a43001f1c78fd4cbb2afcc38e3bd759988ff442a",
       "src": "https://github.com/dmtrKovalenko/fff.nvim"
     },
     "friendly-snippets": {
