@@ -119,7 +119,7 @@ spec.add({
             auto_attach = true,
             preference = {
                 "phpactor",
-                "nixd", -- Works better than nil_ls
+                "nixd",
             },
         },
         format_text = function(text)
