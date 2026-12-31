@@ -39,6 +39,9 @@ spec.add({
             end,
         },
     },
+    --- A library of lua functions used by lots of plugins
+    --- Required by: tood-comments
+    { src = g("nvim-lua/plenary.nvim"), data = { event = "IdeDeferred" } },
     --- My plugin for notifications
     {
         src = g("nickkadutskyi/notifications.nvim"),
