@@ -17,28 +17,6 @@ vim.keymap.set("n", "<leader>op", function()
 end, {
     desc = "Project: [o]pen [p]roject tool window.",
 })
--- 2 Bookmarks
-spec.add({
-    "harpoon",
-    keys = {
-        {
-            lhs = { "<C-e>", "<leader>ob" },
-            rhs = function()
-                local harpoon = require("harpoon")
-                local opts = {
-                    title = " Bookmarks ",
-                    title_pos = "center",
-                    ui_max_width = 75,
-                }
-                if pack.is_loaded("jb.nvim") then
-                    opts.border = require("jb.borders").borders.dialog.default_box_header_shadowed
-                end
-                harpoon.ui:toggle_quick_menu(harpoon:list(), opts)
-            end,
-            desc = "Bookmarks: [o]pen [b]ookmarks",
-        },
-    },
-})
 
 -- 5 Debug (DAP)
 -- 6 Problems (Displays detected problems)

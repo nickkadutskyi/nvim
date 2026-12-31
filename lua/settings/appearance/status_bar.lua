@@ -24,32 +24,6 @@ end)
 --- PLUGINS --------------------------------------------------------------------
 
 spec.add({
-    "lualine-harpoon.nvim",
-    opts = {
-        -- Configure symbols used in the display
-        symbol = {
-            -- open = "[",
-            open = "",
-            -- close = "]",
-            close = "",
-            separator = "/",
-            unknown = "?",
-        },
-        -- Icon displayed before the harpoon status
-        icon = "",
-        -- icon = "",
-        -- Show component even when there are no harpoon marks
-        show_when_empty = false,
-        -- Custom format function (overrides default formatting)
-        -- format = function(current, total)
-        --     return string.format("Harpoon: %s/%d", current or "?", total)
-        -- end,
-        -- Cache timeout in milliseconds for performance
-        cache_timeout = 100,
-    },
-})
-
-spec.add({
     "lualine.nvim",
     before = function()
         -- This is to hide the statusline on the starter page,
@@ -132,7 +106,6 @@ spec.add({
                     end,
                 },
                 { require("ide.lualine").component_macro_recording },
-                { "harpoon" },
                 {
                     require("ide.lualine").gitstat_subsec_has_unsaved_buffers,
                     color = "StatusBarHasUnsavedBuffers",

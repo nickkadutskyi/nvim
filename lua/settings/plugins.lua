@@ -39,9 +39,6 @@ spec.add({
             end,
         },
     },
-    --- A library of lua functions used by lots of plugins
-    --- Required by: harpoon
-    { src = g("nvim-lua/plenary.nvim"), data = { event = "IdeDeferred" } },
     --- My plugin for notifications
     {
         src = g("nickkadutskyi/notifications.nvim"),
@@ -122,22 +119,6 @@ spec.add({
                 utils.run.later(function()
                     require("lualine").setup(opts)
                 end)
-            end,
-        },
-    },
-    --- Bookmarks manager;
-    --- Loaded: on IdeDeffered because lualine-harpoon.nvim requires it to be loaded first
-    --- Requires: plenary.nvim
-    --- Required by: lualine-harpoon.nvim
-    { src = g("ThePrimeagen/harpoon"), version = "harpoon2", data = { event = "IdeDeferred" } }, -- `after` in lua/settings/advanced/main.lua
-    --- Displays your current Harpoon mark as [x/y] in your Lualine.
-    --- Requires: lualine.nvim, harpoon
-    {
-        src = c("kristoferssolo/lualine-harpoon.nvim"),
-        data = {
-            event = "IdeDeferred",
-            after = function(_, opts)
-                require("lualine-harpoon").setup(opts)
             end,
         },
     },
