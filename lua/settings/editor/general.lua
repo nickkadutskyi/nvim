@@ -119,15 +119,9 @@ spec.add({
             auto_attach = true,
             preference = {
                 "phpactor",
-                "nixd",
             },
         },
         format_text = function(text)
-            -- This is a workaround for the fact that `nixd` returns
-            -- `{anonymous}` as the name of Array kind
-            if text == "{anonymous}" then
-                return "{a}"
-            end
             local len = #text
             local goal_len = 30
             if len <= goal_len then

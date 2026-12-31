@@ -40,13 +40,9 @@ spec.add({
 
 --- LSP ------------------------------------------------------------------------
 
--- nib lints and fixes. nixd does the rest, since it knows the options of
--- nix-darwin and Home Manager. Both servers can do most of the other's work, so
--- each has its duplicates turned off below.
-
---- Finds the root, but skips buffers like diffview's `diffview:///…/:0:/file.nix`:
---- nixd rejects non-`file://` URIs and errors on every request.
----@param markers string[]
+--- Finds the root, but skips buffers that aren't files on disk, like diffview's
+--- `diffview:///…/:0:/file.nix`.
+---@param markers (string|string[])[]
 local function root_dir(markers)
     return function(bufnr, on_dir)
         if vim.api.nvim_buf_get_name(bufnr):match("^%a[%w+.-]*://") then
@@ -56,77 +52,17 @@ local function root_dir(markers)
     end
 end
 
---- Option sets of this machine from nixos-config, for nixd's completion and hover.
---- NixOS options come from <nixpkgs> when the machine isn't listed here.
----@return table<string, {expr: string}>?
-local function nixd_options()
-    local repo = vim.fs.normalize("~/Developer/nixos-config")
-    local host = vim.fn.hostname():match("^[^.]+")
-    if not host or not vim.uv.fs_stat(repo .. "/flake.nix") then
-        return nil
-    end
-    local is_mac = vim.fn.has("mac") == 1
-    local options = ('(builtins.getFlake "%s").%s."%s".options'):format(
-        repo,
-        is_mac and "darwinConfigurations" or "nixosConfigurations",
-        host
-    )
-    return {
-        [is_mac and "darwin" or "nixos"] = { expr = options },
-        home_manager = { expr = options .. ".home-manager.users.type.getSubOptions []" },
-    }
-end
-
 spec.add({
     "nvim-lspconfig",
     ---@type ide.Opts.Lsp
     opts = {
         clients = {
-            ["nixd"] = {
-                nix_pkg = "nixd",
-                root_dir = root_dir({ "flake.nix", ".git" }),
-                handlers = {
-                    -- nib reports the same problems, and unlike nixd it doesn't
-                    -- complain about unused arguments of modules
-                    ["textDocument/publishDiagnostics"] = function(...)
-                        if vim.fn.executable("nib") == 0 then
-                            vim.lsp.diagnostic.on_publish_diagnostics(...)
-                        end
-                    end,
-                },
-                settings = {
-                    nixd = {
-                        nixpkgs = { expr = "import <nixpkgs> { }" },
-                        formatting = {
-                            command = { "nixfmt" },
-                        },
-                        options = nixd_options(),
-                    },
-                },
-            },
             -- Projects configure it in .nib.toml
             ["nib"] = {
                 cmd = { "nib", "lsp" },
                 nix_pkg = false, -- not in nixpkgs, nixos-config installs it
                 filetypes = { "nix" },
                 root_dir = root_dir({ { ".nib.toml", ".nib" }, "flake.nix", ".git" }),
-                on_init = function(client)
-                    for _, capability in ipairs({
-                        "completionProvider",
-                        "definitionProvider",
-                        "documentFormattingProvider",
-                        "documentHighlightProvider",
-                        "documentLinkProvider",
-                        "documentSymbolProvider",
-                        "foldingRangeProvider",
-                        "hoverProvider",
-                        "inlayHintProvider",
-                        "referencesProvider",
-                        "renameProvider",
-                    }) do
-                        client.server_capabilities[capability] = nil
-                    end
-                end,
             },
         },
     },
